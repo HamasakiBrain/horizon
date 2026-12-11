@@ -112,24 +112,39 @@ fn a_guests_take_reaches_the_part_after_the_machine_holds_what_it_left() {
                 .as_ref()
                 .unwrap()
                 .window;
+            let click = |game: &mut crate::game::Game<'_>, input: i32| {
+                game.lan_guest_packet(
+                    12,
+                    Serverbound::ContainerClick(ContainerClick {
+                        container: window,
+                        state: 0,
+                        slot: 1,
+                        button: 0,
+                        input,
+                        changed: Vec::new(),
+                        carried: None,
+                    }),
+                );
+            };
             HEARD.lock().unwrap().clear();
-            // Pick up the whole result stack.
-            game.lan_guest_packet(
-                12,
-                Serverbound::ContainerClick(ContainerClick {
-                    container: window,
-                    state: 0,
-                    slot: 1,
-                    button: 0,
-                    input: 0,
-                    changed: Vec::new(),
-                    carried: None,
-                }),
-            );
+            // Shift-click the whole result stack into the guest's inventory.
+            click(game, 1);
             assert_eq!(
                 *HEARD.lock().unwrap(),
                 vec![(1, 3, 0)],
-                "the part heard the take of 3 with the result slot already empty"
+                "the part heard the shift-click take of 3 with the result slot already empty"
+            );
+            let Some(BlockEntity::Mod(entity)) = game.world.block_entities.get_mut(&pos) else {
+                panic!("the press is gone");
+            };
+            assert_eq!(entity.items[1], None);
+            // The machine makes three more; a pickup takes them onto the cursor.
+            entity.items[1] = Some(ItemStack::new("minecraft:iron_ingot", 3));
+            click(game, 0);
+            assert_eq!(
+                *HEARD.lock().unwrap(),
+                vec![(1, 3, 0), (1, 3, 0)],
+                "the part heard the pickup take of 3 with the result slot already empty"
             );
             let Some(BlockEntity::Mod(entity)) = game.world.block_entities.get(&pos) else {
                 panic!("the press is gone");
