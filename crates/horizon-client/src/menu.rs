@@ -5046,6 +5046,7 @@ pub(crate) mod tests {
             brewing: &brewing,
             banners: &banners,
             station_recipes: &station_recipes,
+            stonecutting: None,
             enchantments: &enchantments,
             names: &names,
             trade: None,
