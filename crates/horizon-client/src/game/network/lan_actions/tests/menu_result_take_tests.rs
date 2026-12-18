@@ -97,6 +97,7 @@ fn a_guests_take_reaches_the_part_after_the_machine_holds_what_it_left() {
             host.hub.open_container(
                 12,
                 "minecraft:generic_9x3",
+                None,
                 Tag::String("press".into()),
                 pos,
                 Slots::Block(pos),
