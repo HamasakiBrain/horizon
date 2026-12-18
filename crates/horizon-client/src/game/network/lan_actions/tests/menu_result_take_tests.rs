@@ -71,6 +71,8 @@ fn a_guests_take_reaches_the_part_after_the_machine_holds_what_it_left() {
         results: vec![1],
         crafting: None,
         links: None,
+        inputs: Vec::new(),
+        player_equipment: false,
     }));
     mod_platform::testing::with_mods(mods, || {
         super::super::native_guest_turn_tests::with_guests(|game| {
